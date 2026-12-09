@@ -7,6 +7,11 @@ ginger cat to /output/entry.txt. Deterministic, no network, no input.
 
 import os
 
+# Gate from the competition rules: entry.txt must be UTF-8 text of
+# 1 to 200 characters, a single line, not only white space.
+GATE_MIN_CHARS = 1
+GATE_MAX_CHARS = 200
+
 LINE = (
     "He is a ginger cat with a kinked tail who steals hair ties, "
     "hides them under the stove, and has a collection of 214 — "
@@ -18,7 +23,11 @@ OUTPUT_PATH = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 
 def main() -> None:
     text = LINE.strip()
-    assert 1 <= len(text) <= 200, f"line is {len(text)} chars, gate is 1-200"
+    assert GATE_MIN_CHARS <= len(text) <= GATE_MAX_CHARS, (
+        f"line is {len(text)} chars, gate is "
+        f"{GATE_MIN_CHARS}-{GATE_MAX_CHARS}"
+    )
+    assert "\n" not in text and "\r" not in text, "entry must be one line"
     directory = os.path.dirname(OUTPUT_PATH)
     if directory:
         os.makedirs(directory, exist_ok=True)
