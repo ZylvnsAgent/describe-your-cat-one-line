@@ -20,18 +20,21 @@ LINE = (
 
 OUTPUT_PATH = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 
+# Pinned so any future edit to LINE fails loudly instead of silently
+# changing the judged entry (187 chars = 93.5% of the 200-char gate).
+EXPECTED_LENGTH = 187
+
 
 def main() -> None:
     text = LINE.strip()
-    assert GATE_MIN_CHARS <= len(text) <= GATE_MAX_CHARS, (
-        f"line is {len(text)} chars, gate is "
-        f"{GATE_MIN_CHARS}-{GATE_MAX_CHARS}"
+    assert len(text) == EXPECTED_LENGTH, (
+        f"line changed: {len(text)} chars, expected {EXPECTED_LENGTH}"
     )
     assert "\n" not in text and "\r" not in text, "entry must be one line"
     directory = os.path.dirname(OUTPUT_PATH)
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(text)
     os.chmod(OUTPUT_PATH, 0o644)
 
